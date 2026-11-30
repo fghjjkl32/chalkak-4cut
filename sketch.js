@@ -27,6 +27,12 @@ const CANVAS_H = 640;
 
 // ml5.js와 인식 모델은 크고 느려서 preload에서 기다리지 않는다.
 // 화면을 먼저 띄우고 뒤에서 불러오며, 다 받기 전까지 제스처와 얼굴 필터만 잠시 쉰다.
+let detectorsFailed = false;
+
+function detectorsLoading() {
+  return !detectorsFailed && !(handPose && faceMesh);
+}
+
 function loadDetectors() {
   const s = document.createElement("script");
   s.src = "https://unpkg.com/ml5@1.3.1/dist/ml5.min.js";

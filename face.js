@@ -4,7 +4,8 @@ let faceMesh = null;
 let faces = [];
 let faceRunning = false;
 let faceSm = []; // 얼굴마다 떨림을 줄인 좌표
-const MAX_FACES = 4; // 네컷은 친구와 같이 찍으니 여러 얼굴
+// 사실상 제한 없음: 모델이 정수 상한을 요구한다. 연산량은 화면에 실제로 잡힌 얼굴 수만큼만 든다
+const MAX_FACES = 10;
 
 const FACE_FILTERS = {
   none: "없음",
