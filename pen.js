@@ -1,4 +1,4 @@
-// D: 프레임 위에 펜으로 낙서하기와 지우개
+// 전건우: 프레임 위에 펜으로 낙서하기와 지우개
 
 const PEN_MODES = { off: "끄기", pen: "펜", eraser: "지우개" };
 const PEN_COLORS = ["#111111", "#ffffff", "#ff3b6b", "#ff9f1c", "#ffd23f", "#2ec4b6", "#3355e0", "#9b5de5"];

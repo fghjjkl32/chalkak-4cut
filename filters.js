@@ -1,4 +1,4 @@
-// C: 색 필터 (캔버스 내장 filter를 써서 미리보기에서도 빠르다)
+// 정창원: 색 필터 (캔버스 내장 filter를 써서 미리보기에서도 빠르다)
 
 const COLOR_FILTERS = {
   none: { label: "원본", css: "none" },

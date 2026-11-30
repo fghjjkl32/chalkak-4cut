@@ -1,4 +1,4 @@
-// A: PNG, GIF, 동영상(WebM) 저장
+// 정창원: PNG, GIF, 동영상(WebM) 저장
 
 let exportK = 1; // 결과물 대비 캔버스 배율
 let exportTick = 0; // GIF용 프레임 번호

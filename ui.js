@@ -1,4 +1,4 @@
-// D: 화면 전환, 버튼과 패널, 화면별 그리기
+// 공통: 화면 전환, 버튼과 패널, 화면별 그리기
 
 const SCREENS = ["start", "frame", "shoot", "decorate", "save"];
 const SWATCHES = ["#111111", "#ffffff", "#ffd23f", "#ff8fab", "#8ecae6", "#b5e48c", "#3355e0", "#7b2cbf"];

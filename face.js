@@ -1,4 +1,4 @@
-// B: ml5.js faceMesh로 얼굴을 따라다니는 필터
+// 정창원: ml5.js faceMesh로 얼굴을 따라다니는 필터
 
 let faceMesh = null;
 let faces = [];

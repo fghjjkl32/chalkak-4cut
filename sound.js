@@ -1,4 +1,4 @@
-// B: 셔터 소리 (p5.sound 없이 브라우저 내장 Web Audio로 짧은 소리를 만든다)
+// 정창원: 셔터 소리 (p5.sound 없이 브라우저 내장 Web Audio로 짧은 소리를 만든다)
 
 let audioCtx = null;
 

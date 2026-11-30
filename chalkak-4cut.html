@@ -199,7 +199,7 @@ input[type=text] { font: inherit; padding: 9px 10px; border: 1px solid #c9cad2; 
 
   <!-- A: 촬영과 저장 -->
   <script>
-// A: 카메라, 카운트다운, 연속 촬영, 다시 찍기, 컷마다 움직임 모으기
+// 정창원: 카메라, 카운트다운, 연속 촬영, 다시 찍기, 컷마다 움직임 모으기
 
 const CAM_W = 640;
 const CAM_H = 480;
@@ -348,7 +348,7 @@ function drawShootOverlay(r) {
 
 </script>
   <script>
-// A: PNG, GIF, 동영상(WebM) 저장
+// 정창원: PNG, GIF, 동영상(WebM) 저장
 
 let exportK = 1; // 결과물 대비 캔버스 배율
 let exportTick = 0; // GIF용 프레임 번호
@@ -469,7 +469,7 @@ function saveVideo() {
 </script>
   <!-- B: 제스처, 얼굴 필터, 소리 -->
   <script>
-// B: ml5.js handPose로 손동작 인식 (브이 = 촬영, 손바닥 = 다음 화면)
+// 백은지: ml5.js handPose로 손동작 인식 (브이 = 촬영, 손바닥 = 다음 화면)
 
 let handPose = null;
 let hands = [];
@@ -573,7 +573,7 @@ function drawGestureRing(r) {
 
 </script>
   <script>
-// B: ml5.js faceMesh로 얼굴을 따라다니는 필터
+// 정창원: ml5.js faceMesh로 얼굴을 따라다니는 필터
 
 let faceMesh = null;
 let faces = [];
@@ -721,7 +721,7 @@ function drawBlush(g, a, b, d, ang) {
 
 </script>
   <script>
-// B: 셔터 소리 (p5.sound 없이 브라우저 내장 Web Audio로 짧은 소리를 만든다)
+// 정창원: 셔터 소리 (p5.sound 없이 브라우저 내장 Web Audio로 짧은 소리를 만든다)
 
 let audioCtx = null;
 
@@ -749,7 +749,7 @@ function playShutter() {
 </script>
   <!-- C: 스티커, 누끼, 색 필터 -->
   <script>
-// C: 자동 누끼 (가장자리에서부터 배경색과 비슷한 픽셀을 이어서 투명하게)
+// 최진환: 자동 누끼 (가장자리에서부터 배경색과 비슷한 픽셀을 이어서 투명하게)
 
 const CUT_MAX = 500; // 올린 이미지는 이 크기 안으로 줄여서 처리한다
 
@@ -830,7 +830,7 @@ function trimTransparent(img) {
 
 </script>
   <script>
-// C: 스티커 (기본 스티커, 짤 업로드, 옮기기, 크기와 회전, 삭제)
+// 최진환: 스티커 (기본 스티커, 짤 업로드, 옮기기, 크기와 회전, 삭제)
 
 const STK_BASE = 260; // 결과물 기준 스티커 기본 너비
 let defaultStickers = [];
@@ -1050,7 +1050,7 @@ function makeDefaultStickers() {
 
 </script>
   <script>
-// C: 색 필터 (캔버스 내장 filter를 써서 미리보기에서도 빠르다)
+// 정창원: 색 필터 (캔버스 내장 filter를 써서 미리보기에서도 빠르다)
 
 const COLOR_FILTERS = {
   none: { label: "원본", css: "none" },
@@ -1069,7 +1069,7 @@ function applyColorFilter(g, name) {
 </script>
   <!-- D: 프레임, 화면, 메인 -->
   <script>
-// D: 레이아웃 계산과 결과물 합치기 (프레임 색, 무늬, 배경 이미지, 날짜와 문구)
+// 전건우: 레이아웃 계산과 결과물 합치기 (프레임 색, 무늬, 프레임 배경 사진, 날짜와 문구)
 
 const LAYOUTS = {
   "1x4": { label: "1×4", w: 600, h: 1800, cols: 1, rows: 4, shots: 4 },
@@ -1237,7 +1237,7 @@ function composeLayout(images, k, withStickers) {
 
 </script>
   <script>
-// D: 프레임 위에 펜으로 낙서하기와 지우개
+// 전건우: 프레임 위에 펜으로 낙서하기와 지우개
 
 const PEN_MODES = { off: "끄기", pen: "펜", eraser: "지우개" };
 const PEN_COLORS = ["#111111", "#ffffff", "#ff3b6b", "#ff9f1c", "#ffd23f", "#2ec4b6", "#3355e0", "#9b5de5"];
@@ -1364,7 +1364,7 @@ function setupPenUI() {
 
 </script>
   <script>
-// D: 화면 전환, 버튼과 패널, 화면별 그리기
+// 공통: 화면 전환, 버튼과 패널, 화면별 그리기
 
 const SCREENS = ["start", "frame", "shoot", "decorate", "save"];
 const SWATCHES = ["#111111", "#ffffff", "#ffd23f", "#ff8fab", "#8ecae6", "#b5e48c", "#3355e0", "#7b2cbf"];
@@ -1778,7 +1778,7 @@ function drawSaveScreen() {
 
 </script>
   <script>
-// D: 메인 스케치. setup()과 draw()는 이 파일에만 둔다.
+// 공통: 메인 스케치. setup()과 draw()는 이 파일에만 둔다.
 
 // 모두가 함께 쓰는 상태
 let app = {

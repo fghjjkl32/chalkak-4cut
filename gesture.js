@@ -1,4 +1,4 @@
-// B: ml5.js handPose로 손동작 인식 (브이 = 촬영, 손바닥 = 다음 화면)
+// 백은지: ml5.js handPose로 손동작 인식 (브이 = 촬영, 손바닥 = 다음 화면)
 
 let handPose = null;
 let hands = [];
