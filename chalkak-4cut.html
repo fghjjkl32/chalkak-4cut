@@ -491,7 +491,8 @@ let faceMesh = null;
 let faces = [];
 let faceRunning = false;
 let faceSm = []; // 얼굴마다 떨림을 줄인 좌표
-const MAX_FACES = 4; // 네컷은 친구와 같이 찍으니 여러 얼굴
+// 사실상 제한 없음: 모델이 정수 상한을 요구한다. 연산량은 화면에 실제로 잡힌 얼굴 수만큼만 든다
+const MAX_FACES = 10;
 
 const FACE_FILTERS = {
   none: "없음",
@@ -1523,6 +1524,7 @@ function markSwatch() {
 }
 
 function onDetectorsFailed() {
+  detectorsFailed = true;
   $("chkGesture").checked = false;
   $("chkGesture").disabled = true;
   app.gestureOn = false;
@@ -1621,6 +1623,29 @@ function drawStartScreen() {
   textStyle(NORMAL);
   textSize(20);
   text("브이 ✌ 한 번이면 촬영 시작. 꾸미고, 움직이는 네컷으로 저장하세요.", width / 2, 365);
+  if (detectorsLoading()) drawLoadingBar({ x: 120, y: 50, w: 720, h: 540 });
+}
+
+// ml5.js와 인식 모델을 받는 동안 미리보기 아래쪽에 띄우는 안내 (r: 미리보기 사각형)
+function drawLoadingBar(r) {
+  push();
+  noStroke();
+  fill(0, 170);
+  rect(r.x, r.y + r.h - 44, r.w, 44);
+  const cx = r.x + r.w / 2 - 150;
+  const cy = r.y + r.h - 22;
+  const a = (millis() / 300) % TWO_PI;
+  noFill();
+  strokeWeight(3);
+  stroke(255, 210, 63);
+  arc(cx, cy, 20, 20, a, a + PI * 1.4);
+  noStroke();
+  fill(255);
+  textAlign(LEFT, CENTER);
+  textStyle(NORMAL);
+  textSize(17);
+  text("손동작·얼굴 인식을 불러오는 중입니다", cx + 20, cy);
+  pop();
 }
 
 function layoutCardRects() {
@@ -1721,7 +1746,9 @@ function drawShootScreen() {
   textStyle(NORMAL);
   textSize(17);
   text(shootMessage(), 24, 26);
-  if (app.faceFilter !== "none" && faceRunning && !hasFace()) {
+  if (detectorsLoading() && (app.gestureOn || app.faceFilter !== "none")) {
+    drawLoadingBar(r);
+  } else if (app.faceFilter !== "none" && faceRunning && !hasFace()) {
     fill(0, 160);
     rect(r.x, r.y + r.h - 44, r.w, 44);
     fill(255);
@@ -1817,6 +1844,12 @@ const CANVAS_H = 640;
 
 // ml5.js와 인식 모델은 크고 느려서 preload에서 기다리지 않는다.
 // 화면을 먼저 띄우고 뒤에서 불러오며, 다 받기 전까지 제스처와 얼굴 필터만 잠시 쉰다.
+let detectorsFailed = false;
+
+function detectorsLoading() {
+  return !detectorsFailed && !(handPose && faceMesh);
+}
+
 function loadDetectors() {
   const s = document.createElement("script");
   s.src = "https://unpkg.com/ml5@1.3.1/dist/ml5.min.js";

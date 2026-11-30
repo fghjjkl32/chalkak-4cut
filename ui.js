@@ -148,6 +148,7 @@ function markSwatch() {
 }
 
 function onDetectorsFailed() {
+  detectorsFailed = true;
   $("chkGesture").checked = false;
   $("chkGesture").disabled = true;
   app.gestureOn = false;
@@ -246,6 +247,29 @@ function drawStartScreen() {
   textStyle(NORMAL);
   textSize(20);
   text("브이 ✌ 한 번이면 촬영 시작. 꾸미고, 움직이는 네컷으로 저장하세요.", width / 2, 365);
+  if (detectorsLoading()) drawLoadingBar({ x: 120, y: 50, w: 720, h: 540 });
+}
+
+// ml5.js와 인식 모델을 받는 동안 미리보기 아래쪽에 띄우는 안내 (r: 미리보기 사각형)
+function drawLoadingBar(r) {
+  push();
+  noStroke();
+  fill(0, 170);
+  rect(r.x, r.y + r.h - 44, r.w, 44);
+  const cx = r.x + r.w / 2 - 150;
+  const cy = r.y + r.h - 22;
+  const a = (millis() / 300) % TWO_PI;
+  noFill();
+  strokeWeight(3);
+  stroke(255, 210, 63);
+  arc(cx, cy, 20, 20, a, a + PI * 1.4);
+  noStroke();
+  fill(255);
+  textAlign(LEFT, CENTER);
+  textStyle(NORMAL);
+  textSize(17);
+  text("손동작·얼굴 인식을 불러오는 중입니다", cx + 20, cy);
+  pop();
 }
 
 function layoutCardRects() {
@@ -346,7 +370,9 @@ function drawShootScreen() {
   textStyle(NORMAL);
   textSize(17);
   text(shootMessage(), 24, 26);
-  if (app.faceFilter !== "none" && faceRunning && !hasFace()) {
+  if (detectorsLoading() && (app.gestureOn || app.faceFilter !== "none")) {
+    drawLoadingBar(r);
+  } else if (app.faceFilter !== "none" && faceRunning && !hasFace()) {
     fill(0, 160);
     rect(r.x, r.y + r.h - 44, r.w, 44);
     fill(255);
