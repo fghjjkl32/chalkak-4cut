@@ -503,7 +503,7 @@ const FACE_FILTERS = {
 
 // 모델을 다 받은 뒤에만 faceMesh를 채운다
 function loadFace() {
-  const m = ml5.faceMesh({ maxFaces: MAX_FACES, refineLandmarks: false, flipped: true }, () => (faceMesh = m));
+  const m = ml5.faceMesh({ maxFaces: MAX_FACES, refineLandmarks: false, flipped: true, ...modelUrls("face-detector", "face-mesh") }, () => (faceMesh = m));
 }
 
 function startFace() {
@@ -690,7 +690,7 @@ let gest = {
 
 // 모델을 다 받은 뒤에만 handPose를 채워서, 그 전에는 startGesture가 아무것도 안 한다
 function loadGesture() {
-  const m = ml5.handPose({ maxHands: 1, flipped: true }, () => (handPose = m));
+  const m = ml5.handPose({ maxHands: 1, flipped: true, ...modelUrls("hand-detector", "hand-landmark") }, () => (handPose = m));
 }
 
 function startGesture() {
@@ -1845,6 +1845,13 @@ const CANVAS_H = 640;
 // ml5.js와 인식 모델은 크고 느려서 preload에서 기다리지 않는다.
 // 화면을 먼저 띄우고 뒤에서 불러오며, 다 받기 전까지 제스처와 얼굴 필터만 잠시 쉰다.
 let detectorsFailed = false;
+
+// 인식 모델은 tfhub → Kaggle 리다이렉트가 느려서(파일마다 2초쯤) models/ 폴더에 같이 둔다.
+// 한 파일 사본(chalkak-4cut.html)을 file://로 열면 폴더를 못 읽으니 그때만 tfhub 기본 주소를 쓴다.
+function modelUrls(detector, landmark) {
+  if (!location.protocol.startsWith("http")) return {};
+  return { detectorModelUrl: `models/${detector}/model.json`, landmarkModelUrl: `models/${landmark}/model.json` };
+}
 
 function detectorsLoading() {
   return !detectorsFailed && !(handPose && faceMesh);

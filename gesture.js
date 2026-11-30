@@ -18,7 +18,7 @@ let gest = {
 
 // 모델을 다 받은 뒤에만 handPose를 채워서, 그 전에는 startGesture가 아무것도 안 한다
 function loadGesture() {
-  const m = ml5.handPose({ maxHands: 1, flipped: true }, () => (handPose = m));
+  const m = ml5.handPose({ maxHands: 1, flipped: true, ...modelUrls("hand-detector", "hand-landmark") }, () => (handPose = m));
 }
 
 function startGesture() {
