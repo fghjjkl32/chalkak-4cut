@@ -490,7 +490,8 @@ function applyColorFilter(g, name) {
 let faceMesh = null;
 let faces = [];
 let faceRunning = false;
-let faceSm = null; // 떨림을 줄인 좌표
+let faceSm = []; // 얼굴마다 떨림을 줄인 좌표
+const MAX_FACES = 4; // 네컷은 친구와 같이 찍으니 여러 얼굴
 
 const FACE_FILTERS = {
   none: "없음",
@@ -501,7 +502,7 @@ const FACE_FILTERS = {
 
 // 모델을 다 받은 뒤에만 faceMesh를 채운다
 function loadFace() {
-  const m = ml5.faceMesh({ maxFaces: 1, refineLandmarks: false, flipped: true }, () => (faceMesh = m));
+  const m = ml5.faceMesh({ maxFaces: MAX_FACES, refineLandmarks: false, flipped: true }, () => (faceMesh = m));
 }
 
 function startFace() {
@@ -515,7 +516,7 @@ function stopFace() {
   faceMesh.detectStop();
   faceRunning = false;
   faces = [];
-  faceSm = null;
+  faceSm = [];
 }
 
 function avgPt(a, b) {
@@ -527,10 +528,10 @@ function smoothPt(prev, next) {
   return { x: lerp(prev.x, next.x, 0.5), y: lerp(prev.y, next.y, 0.5) };
 }
 
-// 필터에 쓰는 점만 골라 부드럽게 만든다
-function facePoints() {
-  if (faces.length === 0) return null;
-  const kp = faces[0].keypoints;
+// 얼굴 하나에서 필터에 쓰는 점만 골라 부드럽게 만든다 (i: 얼굴 번호)
+// ponytail: 얼굴 순서가 프레임마다 같다고 보고 번호로 이어 붙인다. 순서가 바뀌면 한 프레임 튈 수 있음, 거슬리면 가장 가까운 얼굴끼리 짝짓기
+function facePoints(i) {
+  const kp = faces[i].keypoints;
   if (!kp || kp.length < 468) return null;
   const raw = {
     eyeA: avgPt(kp[33], kp[133]),
@@ -541,8 +542,8 @@ function facePoints() {
     cheekB: kp[425],
   };
   const sm = {};
-  for (const k in raw) sm[k] = smoothPt(faceSm && faceSm[k], raw[k]);
-  faceSm = sm;
+  for (const k in raw) sm[k] = smoothPt(faceSm[i] && faceSm[i][k], raw[k]);
+  faceSm[i] = sm;
   return sm;
 }
 
@@ -552,8 +553,14 @@ function hasFace() {
 
 function drawFaceFilter(g, name) {
   if (name === "none") return;
-  const p = facePoints();
-  if (!p) return;
+  if (faceSm.length !== faces.length) faceSm = []; // 얼굴 수가 바뀌면 떨림 보정을 새로 시작
+  for (let i = 0; i < faces.length; i++) {
+    const p = facePoints(i);
+    if (p) drawOneFace(g, name, p);
+  }
+}
+
+function drawOneFace(g, name, p) {
   // 화면 왼쪽 눈과 오른쪽 눈을 정해야 기울기가 뒤집히지 않는다
   const L = p.eyeA.x < p.eyeB.x ? p.eyeA : p.eyeB;
   const R = p.eyeA.x < p.eyeB.x ? p.eyeB : p.eyeA;
