@@ -16,7 +16,7 @@ const FACE_FILTERS = {
 
 // 모델을 다 받은 뒤에만 faceMesh를 채운다
 function loadFace() {
-  const m = ml5.faceMesh({ maxFaces: MAX_FACES, refineLandmarks: false, flipped: true }, () => (faceMesh = m));
+  const m = ml5.faceMesh({ maxFaces: MAX_FACES, refineLandmarks: false, flipped: true, ...modelUrls("face-detector", "face-mesh") }, () => (faceMesh = m));
 }
 
 function startFace() {
