@@ -112,12 +112,6 @@ function setupUI() {
     if (app.screen === "shoot" && shoot.phase === "done" && allShot()) goTo("decorate");
   });
 
-  if (typeof ml5 === "undefined") {
-    $("chkGesture").checked = false;
-    $("chkGesture").disabled = true;
-    app.gestureOn = false;
-    $("camStatus").textContent += " 인식 라이브러리를 불러오지 못해 제스처와 얼굴 필터는 쓸 수 없습니다.";
-  }
   setTimeout(() => {
     if (!camReady) {
       camFailed = true;
@@ -151,6 +145,13 @@ function makeChips(id, labels, get, set) {
 
 function markSwatch() {
   [...$("swatches").children].forEach((b) => b.classList.toggle("on", b.title.toLowerCase() === app.frame.color.toLowerCase()));
+}
+
+function onDetectorsFailed() {
+  $("chkGesture").checked = false;
+  $("chkGesture").disabled = true;
+  app.gestureOn = false;
+  $("camStatus").textContent += " 인식 라이브러리를 불러오지 못해 제스처와 얼굴 필터는 쓸 수 없습니다.";
 }
 
 function onCameraReady() {

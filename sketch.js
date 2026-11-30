@@ -25,12 +25,17 @@ let cnv;
 const CANVAS_W = 960;
 const CANVAS_H = 640;
 
-function preload() {
-  // ml5.js가 없어도(오프라인 등) 나머지 기능은 돌아가게 한다
-  if (typeof ml5 !== "undefined") {
-    preloadGesture();
-    preloadFace();
-  }
+// ml5.js와 인식 모델은 크고 느려서 preload에서 기다리지 않는다.
+// 화면을 먼저 띄우고 뒤에서 불러오며, 다 받기 전까지 제스처와 얼굴 필터만 잠시 쉰다.
+function loadDetectors() {
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com/ml5@1.3.1/dist/ml5.min.js";
+  s.onload = () => {
+    loadGesture();
+    loadFace();
+  };
+  s.onerror = onDetectorsFailed; // 오프라인 등: 나머지 기능은 그대로 돌아간다
+  document.head.appendChild(s);
 }
 
 function setup() {
@@ -42,6 +47,7 @@ function setup() {
   makeDefaultStickers();
   setupUI();
   goTo("start");
+  loadDetectors();
 }
 
 function draw() {
