@@ -12,8 +12,9 @@ const FACE_FILTERS = {
   blush: "볼터치",
 };
 
-function preloadFace() {
-  faceMesh = ml5.faceMesh({ maxFaces: 1, refineLandmarks: false, flipped: true });
+// 모델을 다 받은 뒤에만 faceMesh를 채운다
+function loadFace() {
+  const m = ml5.faceMesh({ maxFaces: 1, refineLandmarks: false, flipped: true }, () => (faceMesh = m));
 }
 
 function startFace() {

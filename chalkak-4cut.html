@@ -105,9 +105,8 @@ input[type=text] { font: inherit; padding: 9px 10px; border: 1px solid #c9cad2; 
 .file input { display: none; }
 
 </style>
-  <!-- p5.js 1.x (ml5.js는 1.x 기준) -->
+  <!-- p5.js 1.x (ml5.js는 sketch.js가 화면을 띄운 뒤 따로 불러온다) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.11/p5.min.js"></script>
-  <script src="https://unpkg.com/ml5@1.3.1/dist/ml5.min.js"></script>
 </head>
 <body>
   <header class="top">
@@ -500,8 +499,9 @@ const FACE_FILTERS = {
   blush: "볼터치",
 };
 
-function preloadFace() {
-  faceMesh = ml5.faceMesh({ maxFaces: 1, refineLandmarks: false, flipped: true });
+// 모델을 다 받은 뒤에만 faceMesh를 채운다
+function loadFace() {
+  const m = ml5.faceMesh({ maxFaces: 1, refineLandmarks: false, flipped: true }, () => (faceMesh = m));
 }
 
 function startFace() {
@@ -680,8 +680,9 @@ let gest = {
   handlers: {},
 };
 
-function preloadGesture() {
-  handPose = ml5.handPose({ maxHands: 1, flipped: true });
+// 모델을 다 받은 뒤에만 handPose를 채워서, 그 전에는 startGesture가 아무것도 안 한다
+function loadGesture() {
+  const m = ml5.handPose({ maxHands: 1, flipped: true }, () => (handPose = m));
 }
 
 function startGesture() {
@@ -1479,12 +1480,6 @@ function setupUI() {
     if (app.screen === "shoot" && shoot.phase === "done" && allShot()) goTo("decorate");
   });
 
-  if (typeof ml5 === "undefined") {
-    $("chkGesture").checked = false;
-    $("chkGesture").disabled = true;
-    app.gestureOn = false;
-    $("camStatus").textContent += " 인식 라이브러리를 불러오지 못해 제스처와 얼굴 필터는 쓸 수 없습니다.";
-  }
   setTimeout(() => {
     if (!camReady) {
       camFailed = true;
@@ -1518,6 +1513,13 @@ function makeChips(id, labels, get, set) {
 
 function markSwatch() {
   [...$("swatches").children].forEach((b) => b.classList.toggle("on", b.title.toLowerCase() === app.frame.color.toLowerCase()));
+}
+
+function onDetectorsFailed() {
+  $("chkGesture").checked = false;
+  $("chkGesture").disabled = true;
+  app.gestureOn = false;
+  $("camStatus").textContent += " 인식 라이브러리를 불러오지 못해 제스처와 얼굴 필터는 쓸 수 없습니다.";
 }
 
 function onCameraReady() {
@@ -1806,12 +1808,17 @@ let cnv;
 const CANVAS_W = 960;
 const CANVAS_H = 640;
 
-function preload() {
-  // ml5.js가 없어도(오프라인 등) 나머지 기능은 돌아가게 한다
-  if (typeof ml5 !== "undefined") {
-    preloadGesture();
-    preloadFace();
-  }
+// ml5.js와 인식 모델은 크고 느려서 preload에서 기다리지 않는다.
+// 화면을 먼저 띄우고 뒤에서 불러오며, 다 받기 전까지 제스처와 얼굴 필터만 잠시 쉰다.
+function loadDetectors() {
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com/ml5@1.3.1/dist/ml5.min.js";
+  s.onload = () => {
+    loadGesture();
+    loadFace();
+  };
+  s.onerror = onDetectorsFailed; // 오프라인 등: 나머지 기능은 그대로 돌아간다
+  document.head.appendChild(s);
 }
 
 function setup() {
@@ -1823,6 +1830,7 @@ function setup() {
   makeDefaultStickers();
   setupUI();
   goTo("start");
+  loadDetectors();
 }
 
 function draw() {
